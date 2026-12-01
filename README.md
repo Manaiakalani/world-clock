@@ -1,7 +1,7 @@
 # World Clock
 
-[![Version](https://img.shields.io/badge/version-1.1.0-0ea5e9.svg)](https://github.com/Manaiakalani/world-clock/releases)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Version](https://img.shields.io/github/v/release/Manaiakalani/world-clock)](https://github.com/Manaiakalani/world-clock/releases)
+[![License: MIT](https://img.shields.io/github/license/Manaiakalani/world-clock)](LICENSE)
 [![CI](https://github.com/Manaiakalani/world-clock/actions/workflows/ci.yml/badge.svg)](https://github.com/Manaiakalani/world-clock/actions/workflows/ci.yml)
 [![Node.js 22+](https://img.shields.io/badge/Node.js-22%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Next.js 16](https://img.shields.io/badge/Next.js-16.2-black?logo=next.js)](https://nextjs.org/)
