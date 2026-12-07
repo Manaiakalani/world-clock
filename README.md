@@ -25,7 +25,47 @@ surface the hours that actually work for everyone.
 
 No account. No tracking. No cookies. Self-hostable in one command.
 
-![World Clock: a dotted globe and sky-colored region cards](docs/screenshots/desktop.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/desktop.png" />
+  <img src="docs/screenshots/desktop-light.png" alt="World Clock: a dotted globe and sky-colored region cards" width="900" />
+</picture>
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- **Node.js 22+** and **npm**
+- Or **Docker** (no Node.js required)
+
+### Quick Start (local)
+
+```bash
+git clone https://github.com/Manaiakalani/world-clock.git
+cd world-clock
+npm install
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+### Quick Start (Docker)
+
+```bash
+git clone https://github.com/Manaiakalani/world-clock.git
+cd world-clock
+docker compose up -d
+```
+
+Available at [http://localhost:3009](http://localhost:3009).
+
+### Production Build
+
+```bash
+npm run build
+npm run start
+```
 
 ---
 
@@ -79,6 +119,9 @@ open all day.
 
 ## Tech Stack
 
+<details>
+<summary><strong>Show the stack</strong></summary>
+
 | Layer | Technology |
 | --- | --- |
 | Framework | Next.js 16 App Router + React 19 |
@@ -91,46 +134,15 @@ open all day.
 | Testing | Playwright (responsive screenshots) |
 | Container | Docker (multi-stage, Node 22 Alpine) |
 
----
+</details>
 
-## Getting Started
-
-### Prerequisites
-
-- **Node.js 22+** and **npm**
-- Or **Docker** (no Node.js required)
-
-### Quick Start (local)
-
-```bash
-git clone https://github.com/Manaiakalani/world-clock.git
-cd world-clock
-npm install
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000).
-
-### Quick Start (Docker)
-
-```bash
-git clone https://github.com/Manaiakalani/world-clock.git
-cd world-clock
-docker compose up -d
-```
-
-Available at [http://localhost:3009](http://localhost:3009).
-
-### Production Build
-
-```bash
-npm run build
-npm run start
-```
 
 ---
 
 ## Configuration
+
+<details>
+<summary><strong>Show variables and build notes</strong></summary>
 
 The app needs no configuration to run. One optional variable controls the
 public origin advertised to crawlers and social previews:
@@ -152,6 +164,9 @@ docker compose up -d --build
 
 Leaving it unset is harmless for private or LAN deployments: you simply get
 localhost URLs in metadata that nothing is crawling anyway.
+
+</details>
+
 
 ---
 
@@ -194,6 +209,9 @@ everywhere, and the About dialog labels them for your platform automatically.
 ---
 
 ## Project Structure
+
+<details>
+<summary><strong>Show the folder layout</strong></summary>
 
 ```
 world-clock/
@@ -241,9 +259,15 @@ world-clock/
 └── playwright.config.ts            # Test configuration
 ```
 
+</details>
+
+
 ---
 
 ## Testing
+
+<details>
+<summary><strong>Show the test commands</strong></summary>
 
 ```bash
 npx playwright install chromium   # first run only
@@ -255,6 +279,9 @@ The suite covers responsive layouts across mobile, tablet, and desktop
 viewports, plus an audit pass that captures screenshots into `screenshots/`.
 CI runs lint, `tsc --noEmit`, the production build, and the full suite on every
 pull request, and uploads the Playwright report as an artifact.
+
+</details>
+
 
 ---
 
