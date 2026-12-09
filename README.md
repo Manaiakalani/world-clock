@@ -1,11 +1,14 @@
-# World Clock
-
-[![Version](https://img.shields.io/github/v/release/Manaiakalani/world-clock)](https://github.com/Manaiakalani/world-clock/releases)
-[![License: MIT](https://img.shields.io/github/license/Manaiakalani/world-clock)](LICENSE)
-[![CI](https://github.com/Manaiakalani/world-clock/actions/workflows/ci.yml/badge.svg)](https://github.com/Manaiakalani/world-clock/actions/workflows/ci.yml)
-[![Node.js 22+](https://img.shields.io/badge/Node.js-22%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
-[![Next.js 16](https://img.shields.io/badge/Next.js-16.2-black?logo=next.js)](https://nextjs.org/)
-[![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)](Dockerfile)
+<div align="center">
+  <h1>World Clock</h1>
+  <p>
+    <a href="https://github.com/Manaiakalani/world-clock/releases"><img src="https://img.shields.io/github/v/release/Manaiakalani/world-clock" alt="Version" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/github/license/Manaiakalani/world-clock" alt="License: MIT" /></a>
+    <a href="https://github.com/Manaiakalani/world-clock/actions/workflows/ci.yml"><img src="https://github.com/Manaiakalani/world-clock/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+    <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/Node.js-22%2B-339933?logo=node.js&logoColor=white" alt="Node.js 22+" /></a>
+    <a href="https://nextjs.org/"><img src="https://img.shields.io/badge/Next.js-16.2-black?logo=next.js" alt="Next.js 16" /></a>
+    <a href="Dockerfile"><img src="https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white" alt="Docker" /></a>
+  </p>
+</div>
 
 <p align="center">
   <a href="https://manaiakalani.github.io/world-clock/"><strong>Live demo</strong></a>
