@@ -1,4 +1,5 @@
 <div align="center">
+  <img src="docs/assets/logo.svg" alt="World Clock logo" width="96" />
   <h1>World Clock</h1>
   <p>
     <a href="https://github.com/Manaiakalani/world-clock/releases"><img src="https://img.shields.io/github/v/release/Manaiakalani/world-clock" alt="Version" /></a>
