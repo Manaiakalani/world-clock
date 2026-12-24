@@ -5,27 +5,38 @@ import { expect, type Page, type Response } from "@playwright/test";
  *  so CSP connect-src still applies. */
 export const OPEN_METEO = /https:\/\/api\.open-meteo\.com\//;
 
-const STUB_FORECAST = {
-  current: {
-    temperature_2m: 18,
-    weather_code: 1,
-    is_day: 1,
-  },
-  daily: {
-    sunrise: ["2026-01-01T06:30"],
-    sunset: ["2026-01-01T17:45"],
-  },
-};
+function stubForecast(index: number) {
+  return {
+    ...(index > 0 ? { location_id: index } : {}),
+    current: {
+      temperature_2m: 18 + index,
+      weather_code: 1,
+      is_day: 1,
+    },
+    daily: {
+      sunrise: ["2026-01-01T06:30"],
+      sunset: ["2026-01-01T17:45"],
+    },
+  };
+}
 
+/** Fulfil Open-Meteo requests with the same shape the real API uses: a single
+ *  object for one coordinate, an ordered array for comma-separated batches. */
 export async function stubOpenMeteo(page: Page): Promise<void> {
-  await page.route(OPEN_METEO, (route) =>
-    route.fulfill({
+  await page.route(OPEN_METEO, (route) => {
+    const url = new URL(route.request().url());
+    const lats = (url.searchParams.get("latitude") ?? "").split(",").filter(Boolean);
+    const lons = (url.searchParams.get("longitude") ?? "").split(",").filter(Boolean);
+    const count = Math.max(lats.length, lons.length, 1);
+    const forecasts = Array.from({ length: count }, (_, i) => stubForecast(i));
+    const body = count === 1 ? forecasts[0] : forecasts;
+    return route.fulfill({
       status: 200,
       contentType: "application/json",
       headers: { "access-control-allow-origin": "*" },
-      body: JSON.stringify(STUB_FORECAST),
-    })
-  );
+      body: JSON.stringify(body),
+    });
+  });
 }
 
 /** Wait until the client app has painted: a canvas is on screen and at least

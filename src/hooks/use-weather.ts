@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
-import { fetchWeather, type WeatherData } from "@/lib/weather";
+import { fetchWeatherBatch, type WeatherData } from "@/lib/weather";
+import { createRefreshScheduler, type RefreshScheduler } from "@/lib/refresh-scheduler";
 
 interface LocationInput {
   id: string;
@@ -10,7 +11,6 @@ interface LocationInput {
 
 const REFRESH_INTERVAL = 15 * 60 * 1000; // 15 minutes — background refresh cadence
 const CACHE_TTL = 30 * 60 * 1000; // 30 minutes — stale-while-revalidate window
-const STAGGER_MS = 60; // per-request spacing so we don't burst Open-Meteo's rate limit
 const STORAGE_KEY = "world-clock-weather-cache";
 const STORAGE_UNIT_KEY = "world-clock-temp-unit";
 
@@ -79,7 +79,7 @@ export function useWeather(locations: LocationInput[]) {
   useEffect(() => {
     weatherRef.current = weather;
   }, [weather]);
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const schedulerRef = useRef<RefreshScheduler | null>(null);
 
   // Stable identity for the location set — only changes when ids/coords actually change.
   // Without this, the regions useMemo upstream re-creates the array every minute even
@@ -117,25 +117,19 @@ export function useWeather(locations: LocationInput[]) {
     fetchingRef.current = true;
 
     try {
-      // Stagger the requests so a large timezone list doesn't fire N simultaneous
-      // requests at Open-Meteo's free tier and trip its rate limiter.
-      const results: Record<string, WeatherData> = {};
-      await Promise.all(
-        locations.map(async (loc, index) => {
-          if (index > 0) {
-            await new Promise((r) => setTimeout(r, index * STAGGER_MS));
-          }
-          if (signal?.aborted) return;
-          const data = await fetchWeather(loc.coordinates[0], loc.coordinates[1], signal);
-          if (data) results[loc.id] = data;
-        })
+      // One comma-separated Open-Meteo request (chunked at 50 locations) instead
+      // of N staggered requests, so a long timezone list stays a single fetch.
+      const results = await fetchWeatherBatch(
+        locations.map((loc) => ({ id: loc.id, coordinates: loc.coordinates })),
+        signal
       );
 
-      // fetchWeather swallows every error (including aborts) and returns null, so a
-      // cancelled or failed run yields an empty/partial map. Committing that verbatim
-      // would blank the UI and overwrite the cache with nothing, so bail on abort and
-      // otherwise merge — a location that failed this round keeps its last good value.
+      // fetchWeatherBatch swallows every error (including aborts) and returns an
+      // empty/partial map. Committing that verbatim would blank the UI and
+      // overwrite the cache with nothing, so bail on abort and otherwise merge —
+      // a location that failed this round keeps its last good value.
       if (signal?.aborted) return;
+      schedulerRef.current?.markRefreshed();
       if (Object.keys(results).length === 0) return;
 
       // Keep only the locations this run was actually about, so removing a city
@@ -194,14 +188,22 @@ export function useWeather(locations: LocationInput[]) {
     };
   }, [fetchAll]);
 
-  // Periodic refresh — owns an AbortController so in-flight background requests
-  // are cancelled on unmount rather than resolving into a dead component.
+  // Periodic refresh — paused while the tab is hidden, with one timer owned by
+  // the scheduler and an AbortController cancelled on cleanup/unmount.
   useEffect(() => {
     const controller = new AbortController();
-    intervalRef.current = setInterval(() => fetchAll(controller.signal), REFRESH_INTERVAL);
+    const scheduler = createRefreshScheduler({
+      intervalMs: REFRESH_INTERVAL,
+      onRefresh: () => {
+        void fetchAll(controller.signal);
+      },
+    });
+    schedulerRef.current = scheduler;
+    scheduler.start();
     return () => {
+      scheduler.stop();
+      if (schedulerRef.current === scheduler) schedulerRef.current = null;
       controller.abort();
-      if (intervalRef.current) clearInterval(intervalRef.current);
     };
   }, [fetchAll]);
 
