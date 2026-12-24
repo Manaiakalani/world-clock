@@ -100,7 +100,7 @@ export const RegionList = memo(function RegionList({
           <div className={`flex items-center gap-0 ${customOrder ? "group/drag" : ""}`}>
             {customOrder && (
               <div
-                className="flex h-full w-5 shrink-0 cursor-grab items-center justify-center text-white/30
+                className="flex h-full w-5 shrink-0 cursor-grab items-center justify-center text-muted-foreground
                            opacity-0 group-hover/drag:opacity-100 transition-opacity duration-150 active:cursor-grabbing"
                 aria-label="Drag to reorder"
               >

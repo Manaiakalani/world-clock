@@ -256,7 +256,7 @@ export default function WorldClockPage() {
       </div>
 
       {/* Light glass overlay */}
-      <div className="absolute inset-0 bg-white/10 dark:bg-background/20" />
+      <div className="absolute inset-0 bg-background/10 dark:bg-background/20" />
 
       <div className="relative z-10 flex h-full flex-col">
         <Header now={adjustedMinute} />

@@ -8,11 +8,11 @@ interface HeaderProps {
 
 export const Header = memo(function Header({ now }: HeaderProps) {
   return (
-    <header className="flex shrink-0 items-center justify-between border-b border-white/5 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6 sm:pb-4 sm:pt-[max(1rem,env(safe-area-inset-top))]">
+    <header className="flex shrink-0 items-center justify-between border-b border-border px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6 sm:pb-4 sm:pt-[max(1rem,env(safe-area-inset-top))]">
       <div className="flex items-center gap-3">
         <div
           className="group flex h-9 w-9 shrink-0 items-center justify-center rounded-xl
-                     bg-white/10 border border-white/15 shadow-[0_1px_2px_rgba(0,0,0,0.12)]
+                     bg-secondary border border-border shadow-[0_1px_2px_rgba(0,0,0,0.12)]
                      transition-[filter] duration-200 hover:brightness-125"
         >
           <svg
