@@ -160,7 +160,10 @@ function layoutAvatars(
   if (regions.length === 0) return [];
 
   const CLUSTER_WINDOW_DEG = 14;
-  const RADIUS = 25; // single ring just inside the numerals (SVG r=74 ≈ 37%)
+  const RADIUS = 36; // single ring just inside the numerals (SVG r=74 ≈ 37%)
+  // Chips are 32–36px; keep adjacent clusters at least this far apart so they
+  // never overlap and each stays a valid 24px+ touch target (WCAG 2.5.8).
+  const MIN_CLUSTER_GAP_DEG = 34;
 
   // 1. compute each region's preferred angle
   const items = regions.map((region) => {
@@ -196,18 +199,50 @@ function layoutAvatars(
     }
   }
 
-  // 4. place each cluster as one chip at the cluster's mean angle
-  return groups.map((group) => {
-    let prev = group[0].angleDeg;
-    let sum = 0;
-    for (let i = 1; i < group.length; i++) {
-      let a = group[i].angleDeg;
-      while (a < prev - 180) a += 360;
-      sum += a - group[0].angleDeg;
-      prev = a;
+  // Circular mean so clusters straddling midnight don't average to the wrong
+  // side of the dial.
+  function meanAngleOf(group: Group): number {
+    let x = 0;
+    let y = 0;
+    for (const item of group) {
+      const rad = (item.angleDeg * Math.PI) / 180;
+      x += Math.cos(rad);
+      y += Math.sin(rad);
     }
-    const meanAngle = group[0].angleDeg + sum / group.length;
-    const angleRad = (meanAngle * Math.PI) / 180;
+    return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+  }
+
+  function circularGap(a: number, b: number): number {
+    const d = Math.abs(a - b) % 360;
+    return Math.min(d, 360 - d);
+  }
+
+  // 4. merge neighbouring clusters until every chip has room for its touch
+  // target. Without this, two clusters 15° apart overlapped on the 160px phone
+  // dial and axe flagged the covered button's target size.
+  let merged = groups;
+  while (merged.length > 1) {
+    merged.sort((a, b) => meanAngleOf(a) - meanAngleOf(b));
+    let closest = -1;
+    let closestGap = Infinity;
+    for (let i = 0; i < merged.length; i++) {
+      const next = (i + 1) % merged.length;
+      const gap = circularGap(meanAngleOf(merged[i]), meanAngleOf(merged[next]));
+      if (gap < closestGap) {
+        closestGap = gap;
+        closest = i;
+      }
+    }
+    if (closestGap >= MIN_CLUSTER_GAP_DEG) break;
+    const next = (closest + 1) % merged.length;
+    const combined = [...merged[closest], ...merged[next]];
+    merged = merged.filter((_, i) => i !== closest && i !== next);
+    merged.push(combined);
+  }
+
+  // 5. place each cluster as one chip at the cluster's mean angle
+  return merged.map((group) => {
+    const angleRad = (meanAngleOf(group) * Math.PI) / 180;
     return {
       regions: group.map((g) => g.region),
       x: r(50 + RADIUS * Math.cos(angleRad)),
@@ -374,7 +409,7 @@ export const AnalogClock = memo(function AnalogClock({
             onClick={onRegionClick ? () => onRegionClick(lead.id) : undefined}
             className={`absolute -translate-x-1/2 -translate-y-1/2 group ${onRegionClick ? "cursor-pointer" : "cursor-default"}`}
             style={{ left: `${x}%`, top: `${y}%` }}
-            aria-label={labels}
+            aria-label={overflow > 0 ? `${labels} +${overflow} more` : labels}
             title={labels}
             suppressHydrationWarning
           >

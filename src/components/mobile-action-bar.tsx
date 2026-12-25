@@ -86,7 +86,7 @@ export function MobileActionBar({
           <Settings2 className="h-5 w-5" />
           <span className="leading-none">Manage</span>
         </button>
-        <button type="button" onClick={onPlan} className={PRESS} aria-label="Meeting planner">
+        <button type="button" onClick={onPlan} className={PRESS} aria-label="Plan meeting">
           <Calendar className="h-5 w-5" />
           <span className="leading-none">Plan</span>
         </button>

@@ -65,7 +65,9 @@ test("header action buttons do not steal each other's clicks", async ({ page }) 
     let checked = 0;
 
     for (const label of labels) {
-      const btn = page.locator(`button[aria-label="${label}"]`).first();
+      // Some labels include their current visible value (e.g. "Toggle time
+      // format, currently 12 hour"), so match on the stable prefix.
+      const btn = page.locator(`button[aria-label^="${label}"]`).first();
       if ((await btn.count()) === 0 || !(await btn.isVisible())) continue;
       const box = await btn.boundingBox();
       if (!box) continue;
@@ -89,7 +91,7 @@ test("header action buttons do not steal each other's clicks", async ({ page }) 
           },
           [x, y]
         );
-        if (hit !== label) {
+        if (!hit?.startsWith(label)) {
           problems.push(`${width}px: "${label}" at x=${Math.round(x)} hit "${hit}"`);
         }
       }

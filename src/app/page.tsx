@@ -353,7 +353,10 @@ export default function WorldClockPage() {
                     </div>
                     {/* Desktop / tablet icon row — hidden on phones in favor of the bottom action bar */}
                     <div className="hidden xl:flex items-center gap-2 border-l border-border/60 pl-3">
-                    <ToolbarButton label="Toggle time format" onClick={toggleTimeFormat}>
+                    <ToolbarButton
+                      label={`Toggle time format, currently ${is24h ? "24" : "12"} hour`}
+                      onClick={toggleTimeFormat}
+                    >
                       {is24h ? "24" : "12"}
                     </ToolbarButton>
                     <ToolbarButton

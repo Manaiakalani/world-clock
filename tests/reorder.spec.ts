@@ -13,12 +13,18 @@ test("regions can be reordered with focusable 44px buttons", async ({ page }) =>
   await page.getByRole("button", { name: /^Custom order/ }).click();
 
   const cards = page.locator(".region-card");
-  const originalFirstLabel = await cards.nth(0).getAttribute("aria-label");
-  const originalSecondLabel = await cards.nth(1).getAttribute("aria-label");
-  expect(originalFirstLabel).toBeTruthy();
-  expect(originalSecondLabel).toBeTruthy();
+  // Cards take their accessible name from their visible content (WCAG 2.5.3),
+  // so identify them by city via the reorder buttons' labels.
+  const moveUps = page.getByRole("button", { name: /^Move .+ up$/ });
+  const firstLabel = await moveUps.nth(0).getAttribute("aria-label");
+  const secondLabel = await moveUps.nth(1).getAttribute("aria-label");
+  expect(firstLabel).toBeTruthy();
+  expect(secondLabel).toBeTruthy();
+  const firstCity = firstLabel!.replace(/^Move /, "").replace(/ up$/, "");
+  const secondCity = secondLabel!.replace(/^Move /, "").replace(/ up$/, "");
+  await expect(cards.nth(0)).toContainText(firstCity);
+  await expect(cards.nth(1)).toContainText(secondCity);
 
-  const secondCity = originalSecondLabel!.split(",")[0];
   const moveUp = page.getByRole("button", { name: `Move ${secondCity} up`, exact: true });
   await expect(moveUp).toBeVisible();
   const box = await moveUp.boundingBox();
@@ -26,11 +32,11 @@ test("regions can be reordered with focusable 44px buttons", async ({ page }) =>
   expect(box?.height).toBeGreaterThanOrEqual(44);
 
   await moveUp.click();
-  await expect(cards.nth(0)).toHaveAttribute("aria-label", originalSecondLabel!);
+  await expect(cards.nth(0)).toContainText(secondCity);
   await expect(moveUp).toBeFocused();
 
   const moveDown = page.getByRole("button", { name: `Move ${secondCity} down`, exact: true });
   await moveDown.focus();
   await page.keyboard.press("Enter");
-  await expect(cards.nth(0)).toHaveAttribute("aria-label", originalFirstLabel!);
+  await expect(cards.nth(0)).toContainText(firstCity);
 });

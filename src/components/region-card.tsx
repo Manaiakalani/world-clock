@@ -115,7 +115,9 @@ export const RegionCard = memo(function RegionCard({ region, now, onClick, isAct
   return (
     <button
       onClick={onClick ? () => onClick(region.id) : undefined}
-      aria-label={`${region.city}, ${region.flag} — ${time} ${offsetStr}`}
+      // No aria-label here: the card's visible text is its label. A shortened
+      // aria-label omitted the country, weather and time details, failing
+      // WCAG 2.5.3 (label in name).
       aria-expanded={!!isActive}
       aria-controls={panelId}
       className={`region-card group relative w-full overflow-hidden rounded-2xl border ${isLocal ? "border-white/25" : "border-white/10"} px-3 py-2.5 sm:px-3.5 sm:py-3 text-left
