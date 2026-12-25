@@ -14,6 +14,7 @@ import { RegionList } from "@/components/region-list";
 import { AuroraBackground } from "@/components/aurora-background";
 import { Header } from "@/components/header";
 import { MobileActionBar } from "@/components/mobile-action-bar";
+import { WorldClockSkeleton } from "@/components/world-clock-skeleton";
 import { getRegionHour, getRegionMinute } from "@/lib/timezone-utils";
 import { useCustomOrder } from "@/hooks/use-custom-order";
 import { useDevMode } from "@/hooks/use-dev-mode";
@@ -246,7 +247,16 @@ export default function WorldClockPage() {
   const localMinute = getRegionMinute(localTimezone, adjustedMinute);
   const minuteFraction = localMinute / 60;
 
-  if (!loaded) return null;
+  if (!loaded) {
+    return (
+      <WorldClockSkeleton
+        now={adjustedMinute}
+        hour={localHour}
+        minuteFraction={minuteFraction}
+        dark={theme === "dark"}
+      />
+    );
+  }
 
   return (
     <div className="app-viewport relative h-screen overflow-hidden">
@@ -378,7 +388,7 @@ export default function WorldClockPage() {
                       <Info className="h-4 w-4" />
                     </ToolbarButton>
                     <ToolbarButton
-                      label={customOrder ? "Sort by time" : "Custom order (drag to reorder)"}
+                      label={customOrder ? "Sort by time" : "Custom order (drag or use arrow buttons to reorder)"}
                       pressed={customOrder}
                       onClick={toggleCustomOrder}
                     >

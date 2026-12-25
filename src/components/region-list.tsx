@@ -4,7 +4,7 @@ import { useState, useRef, useCallback, memo } from "react";
 import { Region } from "@/data/regions";
 import { RegionCard } from "./region-card";
 import type { WeatherData } from "@/lib/weather";
-import { GripVertical } from "lucide-react";
+import { ArrowDown, ArrowUp } from "lucide-react";
 
 interface RegionListProps {
   regions: Region[];
@@ -41,6 +41,7 @@ export const RegionList = memo(function RegionList({
   // State only for visual drop indicator
   const [dropTarget, setDropTarget] = useState<number | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [announcement, setAnnouncement] = useState("");
 
   const handleDragStart = useCallback((e: React.DragEvent, index: number) => {
     dragIndexRef.current = index;
@@ -60,6 +61,8 @@ export const RegionList = memo(function RegionList({
     const to = overIndexRef.current;
     if (from !== null && to !== null && from !== to) {
       onReorder?.(from, to);
+      const city = regions[from]?.city;
+      if (city) setAnnouncement(`${city} moved to position ${to + 1} of ${regions.length}`);
     }
     dragIndexRef.current = null;
     overIndexRef.current = null;
@@ -67,7 +70,7 @@ export const RegionList = memo(function RegionList({
     setDropTarget(null);
     setIsDragging(false);
     setDragIndex(null);
-  }, [onReorder]);
+  }, [onReorder, regions]);
 
   const handleDragOver = useCallback((e: React.DragEvent, index: number) => {
     e.preventDefault();
@@ -80,8 +83,20 @@ export const RegionList = memo(function RegionList({
     e.preventDefault();
   }, []);
 
+  const handleMove = useCallback((fromIndex: number, toIndex: number) => {
+    if (toIndex < 0 || toIndex >= regions.length) return;
+    onReorder?.(fromIndex, toIndex);
+    setAnnouncement(`${regions[fromIndex].city} moved to position ${toIndex + 1} of ${regions.length}`);
+  }, [onReorder, regions]);
+
   return (
     <div className="flex flex-col gap-2">
+      {customOrder && (
+        <p id="region-reorder-instructions" className="px-1 text-xs text-muted-foreground">
+          Drag regions or use the arrow buttons to reorder.
+        </p>
+      )}
+      <p className="sr-only" aria-live="polite" aria-atomic="true">{announcement}</p>
       {regions.map((region, index) => (
         <div
           key={region.id}
@@ -97,17 +112,32 @@ export const RegionList = memo(function RegionList({
           onDragOver={(e) => handleDragOver(e, index)}
           onDrop={handleDrop}
         >
-          <div className={`flex items-center gap-0 ${customOrder ? "group/drag" : ""}`}>
+          <div className="flex items-center gap-1">
             {customOrder && (
-              <div
-                className="flex h-full w-5 shrink-0 cursor-grab items-center justify-center text-muted-foreground
-                           opacity-0 group-hover/drag:opacity-100 transition-opacity duration-150 active:cursor-grabbing"
-                aria-label="Drag to reorder"
-              >
-                <GripVertical className="h-3.5 w-3.5" />
+              <div className="flex w-11 shrink-0 flex-col items-center justify-center" aria-label={`Reorder ${region.city}`}>
+                <button
+                  type="button"
+                  onClick={() => handleMove(index, index - 1)}
+                  disabled={index === 0}
+                  aria-label={`Move ${region.city} up`}
+                  aria-describedby="region-reorder-instructions"
+                  className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-30"
+                >
+                  <ArrowUp className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleMove(index, index + 1)}
+                  disabled={index === regions.length - 1}
+                  aria-label={`Move ${region.city} down`}
+                  aria-describedby="region-reorder-instructions"
+                  className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-30"
+                >
+                  <ArrowDown className="h-4 w-4" aria-hidden="true" />
+                </button>
               </div>
             )}
-            <div className="flex-1 min-w-0">
+            <div className="min-w-0 flex-1">
               <RegionCard
                 region={region}
                 now={now}

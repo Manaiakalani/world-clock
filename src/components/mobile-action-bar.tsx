@@ -164,7 +164,7 @@ export function MobileActionBar({
               className="flex min-h-11 w-full items-center justify-between px-3 py-2.5 text-sm hover:bg-accent active:bg-accent"
             >
               <span>{customOrder ? "Sort by time" : "Custom order"}</span>
-              <span className="text-[10px] font-medium text-muted-foreground">{customOrder ? "drag" : "UTC"}</span>
+              <span className="text-[10px] font-medium text-muted-foreground">{customOrder ? "arrows" : "UTC"}</span>
             </button>
             <button
               type="button"
