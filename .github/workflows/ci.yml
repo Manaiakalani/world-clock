@@ -49,16 +49,33 @@ jobs:
   lighthouse:
     name: Lighthouse budgets
     runs-on: ubuntu-latest
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
+
       - run: npm ci
+
       - run: npm run build
-        env:
-          NEXT_TELEMETRY_DISABLED: 1
-      - run: npx --yes @lhci/cli autorun
-        env:
-          NEXT_TELEMETRY_DISABLED: 1
+
+      # Use the same Playwright Chromium as the a11y suite instead of relying
+      # on whichever system Chrome happens to be on the runner.
+      - name: Install Lighthouse browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Lighthouse CI budgets
+        run: |
+          export CHROME_PATH="$(node -p "require('@playwright/test').chromium.executablePath()")"
+          npm run lighthouse
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: lighthouse-report
+          path: .lighthouseci/
+          retention-days: 7

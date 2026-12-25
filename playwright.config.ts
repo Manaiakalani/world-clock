@@ -17,6 +17,10 @@ export default defineConfig({
     : [["html", { open: "never" }], ["list"]],
   use: {
     baseURL,
+    // Keep a trace and screenshot for failures/retries so CI flakes are
+    // diagnosable without re-running locally.
+    trace: "on-first-retry",
+    screenshot: "only-on-failure",
     // Enable WebGL rendering in headless mode so COBE globe is visible
     launchOptions: {
       args: ["--use-gl=angle", "--use-angle=swiftshader"],

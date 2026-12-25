@@ -33,10 +33,10 @@ test("regions can be reordered with focusable 44px buttons", async ({ page }) =>
 
   await moveUp.click();
   await expect(cards.nth(0)).toContainText(secondCity);
-  await expect(moveUp).toBeFocused();
-
+  // Once the card reaches the top, its "move up" button is disabled; focus
+  // should land on the opposite arrow so keyboard users keep their place.
   const moveDown = page.getByRole("button", { name: `Move ${secondCity} down`, exact: true });
-  await moveDown.focus();
+  await expect(moveDown).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(cards.nth(0)).toContainText(firstCity);
 });

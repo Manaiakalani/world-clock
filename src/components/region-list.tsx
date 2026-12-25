@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useCallback, memo } from "react";
+import { useState, useRef, useCallback, useEffect, memo } from "react";
 import { Region } from "@/data/regions";
 import { RegionCard } from "./region-card";
 import type { WeatherData } from "@/lib/weather";
@@ -42,6 +42,29 @@ export const RegionList = memo(function RegionList({
   const [dropTarget, setDropTarget] = useState<number | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [announcement, setAnnouncement] = useState("");
+  const buttonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [pendingFocus, setPendingFocus] = useState<{
+    regionId: string;
+    direction: "up" | "down";
+  } | null>(null);
+
+  // After a keyboard reorder, keep focus on the moved region. When the button
+  // that was pressed becomes disabled at the list edge, move focus to the
+  // opposite arrow so keyboard users do not lose their place.
+  useEffect(() => {
+    if (!pendingFocus) return;
+    const newIndex = regions.findIndex((r) => r.id === pendingFocus.regionId);
+    if (newIndex < 0) {
+      setPendingFocus(null);
+      return;
+    }
+    let target = pendingFocus.direction;
+    if (target === "up" && newIndex === 0) target = "down";
+    if (target === "down" && newIndex === regions.length - 1) target = "up";
+    const button = buttonRefs.current[`${pendingFocus.regionId}-${target}`];
+    if (button && !button.disabled) button.focus();
+    setPendingFocus(null);
+  }, [regions, pendingFocus]);
 
   const handleDragStart = useCallback((e: React.DragEvent, index: number) => {
     dragIndexRef.current = index;
@@ -85,8 +108,13 @@ export const RegionList = memo(function RegionList({
 
   const handleMove = useCallback((fromIndex: number, toIndex: number) => {
     if (toIndex < 0 || toIndex >= regions.length) return;
+    const moved = regions[fromIndex];
     onReorder?.(fromIndex, toIndex);
-    setAnnouncement(`${regions[fromIndex].city} moved to position ${toIndex + 1} of ${regions.length}`);
+    setAnnouncement(`${moved.city} moved to position ${toIndex + 1} of ${regions.length}`);
+    setPendingFocus({
+      regionId: moved.id,
+      direction: toIndex < fromIndex ? "up" : "down",
+    });
   }, [onReorder, regions]);
 
   return (
@@ -117,6 +145,9 @@ export const RegionList = memo(function RegionList({
               <div className="flex w-11 shrink-0 flex-col items-center justify-center" aria-label={`Reorder ${region.city}`}>
                 <button
                   type="button"
+                  ref={(el) => {
+                    buttonRefs.current[`${region.id}-up`] = el;
+                  }}
                   onClick={() => handleMove(index, index - 1)}
                   disabled={index === 0}
                   aria-label={`Move ${region.city} up`}
@@ -127,6 +158,9 @@ export const RegionList = memo(function RegionList({
                 </button>
                 <button
                   type="button"
+                  ref={(el) => {
+                    buttonRefs.current[`${region.id}-down`] = el;
+                  }}
                   onClick={() => handleMove(index, index + 1)}
                   disabled={index === regions.length - 1}
                   aria-label={`Move ${region.city} down`}

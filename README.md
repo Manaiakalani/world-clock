@@ -289,15 +289,25 @@ world-clock/
 npx playwright install chromium   # first run only
 npm run test                      # unit tests (node --test) + full Playwright suite
 npm run test:unit                 # unit tests only
+npm run test:a11y                 # axe accessibility checks (zero serious/critical)
 npm run test -- --ui              # interactive Playwright runner
+npm run build && npm run lighthouse  # Lighthouse CI budgets (local production build)
 ```
 
 The Playwright suite covers responsive layouts across mobile, tablet, and
-desktop viewports, weather behaviour, globe performance, security headers, and
-an audit pass that captures screenshots into `screenshots/`. Unit tests cover
+desktop viewports, weather behaviour, globe performance, security headers, an
+axe accessibility pass (WCAG A/AA, zero serious/critical violations), and an
+audit pass that captures screenshots into `screenshots/`. Unit tests cover
 the weather client and refresh scheduler. CI runs lint, `tsc --noEmit`, the
 production build, and the full suite on every pull request and push to `main`,
 and uploads the Playwright report as an artifact.
+
+Lighthouse CI (`.lighthouserc.json`) runs against the local production build
+with Open-Meteo blocked, GPU/WebGL disabled and reduced motion forced so the
+audit is deterministic on headless CI. It enforces performance/accessibility/
+SEO/best-practices score budgets plus resource-size, request-count, LCP and
+CLS budgets, and writes reports to `.lighthouseci/`. Set `CHROME_PATH` if
+Chrome is not on the default path (CI uses Playwright's Chromium).
 
 </details>
 
