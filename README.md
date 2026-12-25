@@ -6,7 +6,7 @@
     <a href="LICENSE"><img src="https://img.shields.io/github/license/Manaiakalani/world-clock" alt="License: MIT" /></a>
     <a href="https://github.com/Manaiakalani/world-clock/actions/workflows/ci.yml"><img src="https://github.com/Manaiakalani/world-clock/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
     <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/Node.js-22%2B-339933?logo=node.js&logoColor=white" alt="Node.js 22+" /></a>
-    <a href="https://nextjs.org/"><img src="https://img.shields.io/badge/Next.js-16.2-black?logo=next.js" alt="Next.js 16" /></a>
+    <a href="https://nextjs.org/"><img src="https://img.shields.io/badge/Next.js-16-black?logo=next.js" alt="Next.js 16" /></a>
     <a href="Dockerfile"><img src="https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white" alt="Docker" /></a>
   </p>
 </div>
@@ -135,7 +135,7 @@ open all day.
 | Background | Custom WebGL atmospheric scattering shader |
 | Weather | Open-Meteo (free, no API key required) |
 | Theme | next-themes (dark/light/system) |
-| Testing | Playwright (responsive screenshots) |
+| Testing | Playwright (e2e) + `node --test` unit tests |
 | Container | Docker (multi-stage, Node 22 Alpine) |
 
 </details>
@@ -195,6 +195,17 @@ docker compose logs -f          # view logs
 docker compose down             # stop
 ```
 
+### Known limitation
+
+The checked-in `docker-compose.yml` attaches the container to an external
+`docker_default` network (for a Cloudflare tunnel setup). If that network does
+not exist on your host, `docker compose up` fails with a network error — remove
+the `networks` blocks, or create the network first:
+
+```bash
+docker network create docker_default
+```
+
 ---
 
 ## Keyboard Shortcuts
@@ -250,7 +261,8 @@ world-clock/
 │   ├── hooks/                      # Clock, weather, storage, modal + motion hooks
 │   ├── lib/                        # Time math, sky gradients, flags, weather, site config
 │   └── data/                       # Timezone database, aliases, regions (multi-city-per-tz)
-├── tests/                          # Playwright responsive + audit tests
+├── tests/                          # Playwright specs (responsive, audit, weather, perf, headers)
+├── tests-unit/                     # `node --test` unit tests (weather, refresh scheduler)
 ├── public/                         # Web app manifest and static assets
 ├── .github/
 │   ├── workflows/ci.yml            # Lint, typecheck, build, Playwright
@@ -275,14 +287,17 @@ world-clock/
 
 ```bash
 npx playwright install chromium   # first run only
-npm run test                      # full Playwright suite
-npm run test -- --ui              # interactive runner
+npm run test                      # unit tests (node --test) + full Playwright suite
+npm run test:unit                 # unit tests only
+npm run test -- --ui              # interactive Playwright runner
 ```
 
-The suite covers responsive layouts across mobile, tablet, and desktop
-viewports, plus an audit pass that captures screenshots into `screenshots/`.
-CI runs lint, `tsc --noEmit`, the production build, and the full suite on every
-pull request, and uploads the Playwright report as an artifact.
+The Playwright suite covers responsive layouts across mobile, tablet, and
+desktop viewports, weather behaviour, globe performance, security headers, and
+an audit pass that captures screenshots into `screenshots/`. Unit tests cover
+the weather client and refresh scheduler. CI runs lint, `tsc --noEmit`, the
+production build, and the full suite on every pull request and push to `main`,
+and uploads the Playwright report as an artifact.
 
 </details>
 
