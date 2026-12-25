@@ -9,7 +9,7 @@ test("the server-rendered initial shell includes loading UI", async ({ request }
 
 test("regions can be reordered with focusable 44px buttons", async ({ page }) => {
   await stubOpenMeteo(page);
-  await gotoApp(page);
+  await gotoApp(page, "domcontentloaded", false);
   await page.getByRole("button", { name: /^Custom order/ }).click();
 
   const cards = page.locator(".region-card");

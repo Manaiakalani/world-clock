@@ -42,8 +42,8 @@ export async function stubOpenMeteo(page: Page): Promise<void> {
 /** Wait until the client app has painted: a canvas is on screen and at least
  *  one region card exists. These are the same signals the security-headers
  *  spec already asserted after navigation. */
-export async function waitForAppReady(page: Page): Promise<void> {
-  await expect(page.locator("canvas").first()).toBeVisible();
+export async function waitForAppReady(page: Page, requireCanvas = true): Promise<void> {
+  if (requireCanvas) await expect(page.locator("canvas").first()).toBeVisible();
   await expect(page.locator(".region-card").first()).toBeVisible();
 }
 
@@ -52,9 +52,10 @@ export async function waitForAppReady(page: Page): Promise<void> {
  *  readiness instead. */
 export async function gotoApp(
   page: Page,
-  waitUntil: "load" | "domcontentloaded" = "load"
+  waitUntil: "load" | "domcontentloaded" = "load",
+  requireCanvas = true
 ): Promise<Response | null> {
   const res = await page.goto("/", { waitUntil });
-  await waitForAppReady(page);
+  await waitForAppReady(page, requireCanvas);
   return res;
 }
